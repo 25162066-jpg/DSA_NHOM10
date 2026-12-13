@@ -1,24 +1,47 @@
 #pragma once
-#include "models.h"
+
 #include <cstddef>
 #include <string>
 #include <vector>
+
+#include "models.h"
+
 namespace clinic {
-// Nhật: tự cài Hash Table, không thay bằng std::unordered_map.
 class HashTable {
 public:
     HashTable();
-    bool insert(const std::string& key, const Patient& value);
+    ~HashTable();
+
+    HashTable(const HashTable&) = delete;
+    HashTable& operator=(const HashTable&) = delete;
+
+    bool insert(const std::string& key, const Patient& patient);
+
     Patient* find(const std::string& key);
     const Patient* find(const std::string& key) const;
+
     bool remove(const std::string& key);
+
     bool contains(const std::string& key) const;
-    std::size_t size() const;
+
+    size_t size() const;
+
+    bool empty() const;
+
 private:
-    struct Entry { std::string key; Patient value; bool occupied=false; bool deleted=false; };
-    std::vector<Entry> table_;
-    std::size_t size_=0;
-    std::size_t hashKey(const std::string& key) const;
+    struct Node {
+        std::string key;
+        Patient patient;
+        Node* next;
+    };
+
+    std::vector<Node*> buckets;
+    size_t itemCount;
+
+    size_t getIndex(const std::string& key, size_t numBuckets) const;
+
+    Node* findNode(const std::string& key) const;
+
     void rehash();
 };
 }
